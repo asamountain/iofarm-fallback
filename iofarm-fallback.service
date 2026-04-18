@@ -1,0 +1,30 @@
+# =============================================================================
+# iofarm-fallback.service
+#
+# Runs fallback_monitor.py as a systemd service.
+# Install: sudo cp this /etc/systemd/system/
+#          sudo systemctl enable --now iofarm-fallback
+# =============================================================================
+
+[Unit]
+Description=ioCrops Fallback MQTT Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/iofarm-fallback
+ExecStart=/home/pi/iofarm-fallback/venv/bin/python src/fallback_monitor.py
+Restart=on-failure
+RestartSec=30
+
+# Environment (set secrets here or in /etc/iofarm-fallback.env)
+EnvironmentFile=-/etc/iofarm-fallback.env
+
+# Logging goes to journald — view with: journalctl -u iofarm-fallback -f
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
